@@ -21,8 +21,8 @@ struct Bloque {
     int tipo; // libre 0, datos 1, indice 2
     int idArchivo; // vale -1 si no hay nadie (ta libre)
     int siguiente; // igualmente, vale -1 si no apunta a nadie (asignacion enlazada lo necesita)
-    vector <int> indices; // si el tipo de bloque es tipo=2 entonces bloques de datos para
-}
+    vector <int> indices; // si el tipo de bloque es tipo=2 entonces bloques de datos para indexado
+};
 
 // el archivo como tal y demas
 struct Archivo {
@@ -31,7 +31,7 @@ struct Archivo {
     int num_bloques_datos;
     int bloque_inicio; // para contigua y enlazada
     int bloque_indice; // para indexada
-}
+};
 
 // Ahora el disco (que incluye vector de archivos y bloques)
 struct Disco {
@@ -43,11 +43,11 @@ struct Disco {
     int siguiente_id; // la idea es que cada archivo tenga un id unico, parte en 1 y sube siempre (1,2,3,....) no importa si se elimina un archivo
 };
 
-void iniciar_disco(Disco& disco, const ConfigSimulacion config);
+void iniciar_disco(Disco& disco, const ConfigSimulacion& config);
 int calcular_bloques_necesarios(int tamanio_kb, int tam_bloque_kb);
 bool bloque_libre(const Disco& disco, int pos);
 bool ocupar_bloque_datos(Disco& disco, int pos, int id_archivo);
-bool ocupar_bloque_indice(Disco& disco, int pos, int id_archivo, const<vector>& lista_indices); 
+bool ocupar_bloque_indice(Disco& disco, int pos, int id_archivo, const vector<int>& lista_indices); 
 void liberar_bloque(Disco&disco, int pos);
 void imprimir_disco(const Disco& disco);
 
