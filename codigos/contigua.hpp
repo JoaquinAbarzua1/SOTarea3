@@ -1,0 +1,10 @@
+#ifndef CONTIGUA_HPP
+#define CONTIGUA_HPP
+
+#include "Disco.hpp"
+
+int buscar_espacio_contiguo(const Disco& disco, int bloques_necesarios);
+bool asignar_contigua(Disco& disco, int tamanio_kb);
+void liberar_contigua(Disco& disco, const Archivo& archivo);
+
+#endif
