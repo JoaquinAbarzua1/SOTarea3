@@ -64,3 +64,21 @@ void liberar_indexada(Disco& disco, const Archivo& archivo) {
 
     liberar_bloque(disco, pos_indice); // Luego el bloue de índices
 }
+bool acceder_indexada(const Disco& disco, const Archivo& archivo, 
+    int bloque_logico, int& bloque_fisico, int& accesos_fisicos){
+        // similar a las implementaciones anteriores (bloque pedido debe estar si o si en el rango valido, o no pasa na)
+        if(bloque_logico<0 || bloque_logico>= archivo.num_bloques_datos){return false;}
+
+        int pos_indice = archivo.bloque_indice; // recordar que en asignacion indexada bloque indice representa
+        // la direccion fisica del bloque que contiene la tabla de punteros.
+
+        // verificar posicion legal
+        if(pos_indice < 0 || pos_indice >= disco.total_bloques){return false;}
+
+        // bueno, se procede a leer la TABLA DE INDICES
+        const vector<int>& tabla = disco.bloques[pos_indice].indices;
+        int total_indices=tabla.size(); // no quiero atao con el entero sin signo ni nada por el estilo.
+
+        if(bloque_logico >= total_indices){return false;} // primer acceso a disco (cuando lee el bloque de indices)
+    }
+
