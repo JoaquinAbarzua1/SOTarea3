@@ -44,7 +44,7 @@ bool asignar_enlazada (Disco& disco, int tamanio_kb){
             disco.bloques[pos_actual].siguiente = -1; // el ultimo bloque tiene valor puntero igual a NULO
         }
      }
-     disco.archivo.push_back(nuevo); // archivo adoptado (lo registra en disco)
+     disco.archivos.push_back(nuevo); // archivo adoptado (lo registra en disco)
      return true;
 }
 
@@ -60,21 +60,33 @@ void liberar_enlazada(Disco& disco, const Archivo& archivo){
     }
 }
 
+
+//si quiero el bloque fisico correspondiente al bloque logico en asignacion enlazada, tendre que recorrer de forma secuencial
+// entonces en el peor de los casos se tiene O(n) de complejidad
 bool acceder_enlazada (const Disco& disco, const Archivo& archivo, int bloque_logico, int& bloque_fisico, int& accesos_fisicos){
     // preventivo (que el desplazamiento sea legal)
     if(bloque_logico <0 || bloque_logico >= archivo.num_bloques_datos){return false;}
 
-    int actual= archivo.bloque_inicio;
-    int accesos=0;
+    int actual= archivo.bloque_inicio; 
+    int accesos=0; 
 
+    // al ser esto enlazado, no se puede ir directo al bloque solicitado, sino que hay que recorrer bloque por bloque (0 a bloque_logico).
     for(int paso=0; paso <= bloque_logico; paso++)
     {
-        // verificar q todo sea legal
+        // verificar para actual (tiene q apuntar a una dirección valida) 
         if(actual < 0 || actual >= disco.total_bloques){return false;}
     
-    accesos++; // 
+    accesos++; // cada paso implica leer un bloque del disco
+        
+    // en el caso en que se llegue a destino () -> termina ejecucion en tru
+    if(paso == bloque_logico){
+        bloque_fisico=actual; // pues no hay siguiente, se llega al bloque pedido
+        accesos_fisicos=accesos; // complejidad O(n), acceso aleatorio es secuencial (peor que en la contigua que es directa)
+        return true;}
 
-
+        // actualizar (se da un paso al siguiente bloque)
+        actual= disco.bloques[actual].siguiente;
     }
+    return false;
 }
 
