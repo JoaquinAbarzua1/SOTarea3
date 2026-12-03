@@ -62,9 +62,9 @@ int main(int argc, char* argv[]){
      imprimir_disco(disco);
 
      int t = 0; // Tiempo
-     bool fallo_por_fragmentación = false;
+     bool fallo_por_fragmentacion = false;
      int tamanio_fallido_kb = 0;
-     int bloques_requeridos, falliddo = 0;
+     int bloques_requeridos_fallido = 0;
 
      cout << "SIMULACIÓN:\n\n";
 
@@ -95,11 +95,13 @@ int main(int argc, char* argv[]){
 
                } else { // Si no quedan bloques suficientes en el disco
 
+                    tamanio_fallido_kb = tam_kb;
+                    bloques_requeridos_fallido = bloques_req;
                     if (config.mecanismo == CONTIGUA && disco.bloques_libres >= bloques_req) {
-                         fallo_por_fragmentación = true;
+                         fallo_por_fragmentacion = true;
                     }
                     
-                    cout << ROJO "[t=]" << t << "s] [FIN] No se pudo asignar archivo de"
+                    cout << ROJO "[t=" << t << "s] [FIN] No se pudo asignar archivo de"
                     << tam_kb << " KB (se requieren " << bloques_req 
                     << " bloques)\n" REST;
 
@@ -125,7 +127,7 @@ int main(int argc, char* argv[]){
                          cout << AMAR "[t=" << t <<"s] [ACCESO] Archivo A" 
                          << arch.id << " (" << arch.tamanio_kb 
                          << " KB) | Posicion logica: " << pos_logica_kb
-                         << " KB (bloque logico" << bloque_logico
+                         << " KB (bloque logico " << bloque_logico
                          << ", offset " << offset_kb << "KB) -> Bloque fisico: "
                          << bloque_fisico << " | Costo: " << accesos_fisicos 
                          << " acceso(s)\n" REST;
