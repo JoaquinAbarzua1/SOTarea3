@@ -11,6 +11,45 @@
 
 using namespace std;
 
+// pa representar las estadisticas de forma bien completa 
+struct Estadisticas {
+     int archivos_creados;
+     int archivos_eliminados;
+     int accesos_realizados;
+     int total_accesos_fisicos;
+     int min_accesos_fisicos;
+     int max_accesos_fisicos;
+     int max_huecos_libres;
+     int max_bloques_dispersos;
+};
+
+void iniciar_estadisticas(Estadistica& est){
+     est.archivos_creados =0;
+     est.archivos_eliminados =0;
+     est.accesos_realizados =0;
+     est.total_accesos_fisicos=0;
+     est.min_accesos_fisicos=-1;
+     est.max_accesos_fisicos=0;
+     est.max_huecos_libres=0;
+     est.max_bloques_dispersos =0;
+}
+
+void analizar_huecos_libres(cost Disco& disco, int& num_huecos, int& mayor_hueco){
+    num_huecos = 0; // no hay wecos
+    mayor_hueco = 0; 
+    int actual =0;
+
+    for (int i=0; i<disco.total_bloques; i++){
+     if(bloque_libre(disco,i)) // si la posicion i esta libre => posible weko libre
+     {
+          if(actual==0) //
+          {
+               num_huecos++;
+          }
+     }
+    }
+}
+
 int tamanio_aleatorio(int min_kb, int max_kb) {
      int rango = max_kb - min_kb + 1; // Para no hacer ((rand) % 0)
      return min_kb + (rand() % rango);
