@@ -80,5 +80,12 @@ bool acceder_indexada(const Disco& disco, const Archivo& archivo,
         int total_indices=tabla.size(); // no quiero atao con el entero sin signo ni nada por el estilo.
 
         if(bloque_logico >= total_indices){return false;} // primer acceso a disco (cuando lee el bloque de indices)
+        
+        int pos_datos = tabla[bloque_logico];
+        if (pos_datos < 0 || pos_datos >= disco.total_bloques) {return false;}
+
+        bloque_fisico = pos_datos;
+        accesos_fisicos = 2;
+        return true;
     }
 

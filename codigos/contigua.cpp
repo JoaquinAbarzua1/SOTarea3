@@ -58,7 +58,7 @@ void liberar_contigua(Disco& disco, const Archivo& archivo) {
     }
 }
 
-bool acceder_contigua(Disco& disco, const Archivo& archivo, int bloque_logico, int& bloque_fisico, int& accesos_fisicos){
+bool acceder_contigua(const Disco& disco, const Archivo& archivo, int bloque_logico, int& bloque_fisico, int& accesos_fisicos){
     // preventivo esto
     if(bloque_logico < 0 || bloque_logico >= archivo.num_bloques_datos){return false;}
 

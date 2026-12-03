@@ -11,7 +11,7 @@
 
 using namespace std;
 
-int tamanio_aleatorio(int min_kb, max_kb) {
+int tamanio_aleatorio(int min_kb, int max_kb) {
      int rango = max_kb - min_kb + 1; // Para no hacer ((rand) % 0)
      return min_kb + (rand() % rango);
 }
@@ -19,25 +19,27 @@ int tamanio_aleatorio(int min_kb, max_kb) {
 bool crear_archivo(Disco& disco, int tamanio_kb) {
      if (disco.config.mecanismo == CONTIGUA) return asignar_contigua(disco, tamanio_kb);
 
-     else if (disco.config.mecanismo == ENLAZADA) return asignar_enlazada(disco. tamanio_kb);
+     else if (disco.config.mecanismo == ENLAZADA) return asignar_enlazada(disco, tamanio_kb);
 
      else return asignar_indexada(disco, tamanio_kb);
 }
 
 void eliminar_archivo(Disco& disco, int indice_vector) {
-     if (indice_vector < 0 || indice_vector >= (int)discos.archivos.size()) return;
+     if (indice_vector < 0 || indice_vector >= (int)disco.archivos.size()) return;
 
-     Archivo objetivo = disco.archivo[indice_vector]; // Archivo a eliminar
+     Archivo objetivo = disco.archivos[indice_vector]; // Archivo a eliminar
 
      if (disco.config.mecanismo == CONTIGUA) liberar_contigua(disco, objetivo);
      
-     else if (disco.config.mecanimo == ENLAZADA) liberar_enlazada(disco, objetivo) liberar_indexada(disco, objetivo);
+     else if (disco.config.mecanismo == ENLAZADA) liberar_enlazada(disco, objetivo);
+     
+     else liberar_indexada(disco, objetivo);
 
      disco.archivos.erase(disco.archivos.begin() + indice_vector); // Se elimina archivo del vector
 }
 
 bool acceder_archivo(const Disco& disco, const Archivo & archivo, int bloque_logico, int& bloque_fisico, int& accesos_fisicos) {
-     if (disci.config.mecanismo == CONTIGUA) return acceder_contigua(disco, archivo, bloque_logico, bloque_fisico, accesos_fisicos);
+     if (disco.config.mecanismo == CONTIGUA) return acceder_contigua(disco, archivo, bloque_logico, bloque_fisico, accesos_fisicos);
 
      else if (disco.config.mecanismo == ENLAZADA) return acceder_enlazada(disco, archivo, bloque_logico, bloque_fisico, accesos_fisicos);
 
@@ -59,30 +61,94 @@ int main(int argc, char* argv[]){
      iniciar_disco(disco, config);
      imprimir_disco(disco);
 
-     int t == 0; // Tiempo
+     int t = 0; // Tiempo
      bool fallo_por_fragmentación = false;
      int tamanio_fallido_kb = 0;
      int bloques_requeridos, falliddo = 0;
 
-     cout << "Iniciando simulación de los discos";
+     cout << "SIMULACIÓN:\n\n";
 
-     whie(true) {
+     while(true) {
           sleep(1); //Duerme por 1 segundo
           t++;
 
           if (t % 2 == 0) { // Cada 2 segundos crear un archoivo
-               int tam_kb = tamanio_aleatorio(config.min_archivo, config.max_archivo_kb);
-               int bloques_datos = calcular.bloques.necesarios(tam_kb, cofig.tam_bloque_kb);
+               int tam_kb = tamanio_aleatorio(config.min_archivo_kb, config.max_archivo_kb);
+               int bloques_datos = calcular_bloques_necesarios(tam_kb, config.tam_bloque_kb);
                int bloques_req = bloques_datos;
                if (config.mecanismo == INDEXADA) {
                     bloques_req = bloques_datos + 1;
                }
 
-               if (crear_archivo(disco.archivos.back()))
+               if (crear_archivo(disco, tam_kb)) { //Hay bloques suficientes para crea archivo no tira false
+                    Archivo& creado = disco.archivos.back();
+                    cout << VERD "[t=" << t <<"s] [CREAR] Archivo A" << creado.id << " de "
+                    << creado.tamanio_kb << " KB (" << creado.num_bloques_datos 
+                    << " bloques de datos";
+                    
+                    if (config.mecanismo == INDEXADA) {
+                         cout << " + 1 bloque indice " << creado.bloque_indice;
+                    }
 
+                    cout << ")\n" REST;
+                    imprimir_disco(disco);
 
+               } else { // Si no quedan bloques suficientes en el disco
+
+                    if (config.mecanismo == CONTIGUA && disco.bloques_libres >= bloques_req) {
+                         fallo_por_fragmentación = true;
+                    }
+                    
+                    cout << ROJO "[t=]" << t << "s] [FIN] No se pudo asignar archivo de"
+                    << tam_kb << " KB (se requieren " << bloques_req 
+                    << " bloques)\n" REST;
+
+                    break;
+               }
           }
 
+          if ((t >= 30) && (t - 30)% 5 == 0) { // A partir de los 30 segundos, cada 5 segundos se accede a posición lógica y se elimina archivo
+               if (disco.archivos.empty()) { // Si está vacío
+                    cout << AMAR "[t=" << t <<"s] [ACCESO] No hay archivos en el disco\n" REST;
+
+               } else { // Acceso a archivo aleatorio
+                    int idx_acceso = rand() % (int)disco.archivos.size(); // Índice aleatorio
+                    Archivo& arch = disco.archivos[idx_acceso];
+                    int pos_logica_kb = rand() % arch.tamanio_kb; // Del archivo completo selecciono una posición aleatoria
+                    int bloque_logico = pos_logica_kb / config.tam_bloque_kb; // Selecciono el bloque donde se encontraría sea posición
+                    int offset_kb = pos_logica_kb % config.tam_bloque_kb; 
+
+                    int bloque_fisico = -1;
+                    int accesos_fisicos = 0;
+
+                    if (acceder_archivo(disco, arch, bloque_logico, bloque_fisico, accesos_fisicos)) {
+                         cout << AMAR "[t=" << t <<"s] [ACCESO] Archivo A" 
+                         << arch.id << " (" << arch.tamanio_kb 
+                         << " KB) | Posicion logica: " << pos_logica_kb
+                         << " KB (bloque logico" << bloque_logico
+                         << ", offset " << offset_kb << "KB) -> Bloque fisico: "
+                         << bloque_fisico << " | Costo: " << accesos_fisicos 
+                         << " acceso(s)\n" REST;
+                    }
+               }
+
+               if (disco.archivos.empty()) {
+                    cout << AZUL "[t=" << t << "s] [ELIMINAR] No hay archivos en el disco\n" REST;
+
+               } else { // Eliminar archivo aleatorio
+                    int idx_eliminar = rand() % (int)disco.archivos.size(); // Índice aleatorio para eliminar archivo
+                    int id_eliminado = disco.archivos[idx_eliminar].id;
+                    int tam_eliminado = disco.archivos[idx_eliminar].tamanio_kb;
+
+                    eliminar_archivo(disco, idx_eliminar);
+
+                    cout << AZUL "[t=" << t << "s] [ELIMINAR] Archivo A" 
+                    << id_eliminado << " (" << tam_eliminado 
+                    << " KB) eliminado\n" REST;
+
+                    imprimir_disco(disco);
+               }
+          }
      }
 
      return 0;
