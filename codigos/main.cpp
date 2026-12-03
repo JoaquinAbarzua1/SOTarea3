@@ -23,7 +23,7 @@ struct Estadisticas {
      int max_bloques_dispersos;
 };
 
-void iniciar_estadisticas(Estadistica& est){
+void iniciar_estadisticas(Estadisticas& est){
      est.archivos_creados =0;
      est.archivos_eliminados =0;
      est.accesos_realizados =0;
@@ -34,7 +34,7 @@ void iniciar_estadisticas(Estadistica& est){
      est.max_bloques_dispersos =0;
 }
 
-void analizar_huecos_libres(cost Disco& disco, int& num_huecos, int& mayor_hueco){
+void analizar_huecos_libres(const Disco& disco, int& num_huecos, int& mayor_hueco){
     num_huecos = 0; // no hay wecos
     mayor_hueco = 0; 
     int actual =0;
@@ -42,12 +42,29 @@ void analizar_huecos_libres(cost Disco& disco, int& num_huecos, int& mayor_hueco
     for (int i=0; i<disco.total_bloques; i++){
      if(bloque_libre(disco,i)) // si la posicion i esta libre => posible weko libre
      {
-          if(actual==0) //
-          {
+          if(actual==0) // para que actual este en 0, significa que es el inicio de un hueco libre (pq actual se resetea cuando ve bloques ocupados)
+          { // como es el inicio de un bloque libre, aumenta el numero de huecos libres
                num_huecos++;
           }
+          // tambien el de actual, ya que crece hasta que el bloque deje de estar libre
+          actual++;
+          // en caso en que el tamaño del hueco actual supere el record (mayor_hueco), se actualiza
+          if(actual > mayor_hueco)
+          {
+               mayor_hueco = actual;
+          }
+     }
+     // en caso de no tener el bloque libre
+     else{
+          actual = 0; // se resetea pq el espacio libre se cortó (ta ocupao)
      }
     }
+}
+
+void registrar_fragmentacion_externa(const Disco& disco, Estadisticas& est){
+     if(disco.config.mecanismo != CONTIGUA) {return;} // si no es contigua, pa q analizar los huecos no contiguos
+
+// sigo d ahi
 }
 
 int tamanio_aleatorio(int min_kb, int max_kb) {
