@@ -1,0 +1,66 @@
+#include "indexada.hpp"
+
+using namespace std;
+
+bool asignar_indexada(Disco& disco, int tamanio_kb) {
+    int bloques_datos = calcular_bloques_necesarios(tamanio_kb, disco.config.tam_bloque_kb);
+    int total_necesarios = bloques_datos + 1; // 1 bloque para indexado
+
+    if (disco.bloques_libres < total_necesarios) { // Si no quedan bloques suficientes
+        return false;
+    }
+
+    // No retornó false anteriormente así que alcanzan los bloques
+    int pos_indice = -1;
+    vector<int> bloques_datos_pos;
+
+    for (int i = 0; i < disco.total_bloques; i++) { // Recorro el disco hasta encontrar el primer bloque vacío
+        if (bloque_libre(disco, i)) { // Si no se ha asignado el bloque índice, aquí se asigna
+            if (pos_indice == -1) {
+                pos_indice = i;
+            }
+
+            else { // Si el bloque índice ya fue asignado, empiezo a guardar las posiciones donde se asignarán los bloques de archivo
+                bloques_datos_pos.push_back(i); // Se guarda la posición del bloque usado en el vector
+                if ((int)bloques_datos_pos.size() == bloques_datos) { // El vector tiene el mismo tamaño que la cantidad de posiciones guardadas para asignar bloques para el archivo
+                    break;
+                }
+            }
+        }
+    }
+
+    if (pos_indice == -1 || (int)bloques_datos_pos.size() < bloques_datos) { // Si no se pudo asignar un bloque para los índices o si no se pudieron guardar todas las posiciones para los bloques de datos necesarios, retorna falso (no se pudo guardar archivo)
+        return false;
+    }
+
+    Archivo nuevo;
+    nuevo.id = disco.siguiente_id++;
+    nuevo.tamanio_kb = tamanio_kb;
+    nuevo.num_bloques_datos = bloques_datos;
+    nuevo.bloque_inicio = -1; // No se usa asignación contigua
+    nuevo.bloque_indice = pos_indice;
+
+    ocupar_bloque_indice(disco, pos_indice, nuevo.id, bloques_datos_pos);
+
+    for (int i = 0; i < bloques_datos; i++) {
+        ocupar_bloque_datos(disco, bloques_datos_pos[i], nuevo.id);
+    }
+
+    disco.archivos.push_back(nuevo);
+    return true;
+}
+
+void liberar_indexada(Disco& disco, const Archivo& archivo) {
+    int pos_indice = archivo.bloque_indice;
+    if (pos_indice < 0 || pos_indice >= disco.total_bloques) { // Si se busca fuera del rango válido 
+        return;
+    }
+
+    vector<int> lista = disco.bloques[pos_indice].indices;
+
+    for (int i = 0; i < (int)lista.size(); i++) { // Se loberan los bloques de datos
+        liberar_bloque(disco, lista[i]);
+    }
+
+    liberar_bloque(disco, pos_indice); // Luego el bloue de índices
+}
